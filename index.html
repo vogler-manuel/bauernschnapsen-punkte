@@ -1,370 +1,249 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Bauernschnapsen Punkte</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      padding: 20px;
-      background: #f0f0f0;
-    }
-    h1 {
-      text-align: center;
-    }
-    .flex {
-      display: flex;
-      gap: 20px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    .block {
-      background: white;
-      padding: 15px;
-      border-radius: 8px;
-      box-shadow: 0 0 8px rgba(0,0,0,0.1);
-      width: 100%;
-      max-width: 400px;
-    }
-    .block input[type="text"],
-    .block input[type="number"] {
-      width: 100%;
-      margin-bottom: 10px;
-      padding: 5px;
-    }
-    .block label {
-      display: block;
-      margin: 5px 0;
-    }
-    .button {
-      margin-top: 10px;
-      padding: 10px;
-      width: 100%;
-      color: white; /* Textfarbe weiß */
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      transition: background-color 0.3s ease; /* Sanfter Übergang */
-    }
-    .button.red {
-        background-color: #dc3545; /* Rot für Standard-Buttons */
-    }
-    .button.blue {
-        background-color: #007bff; /* Blau für den Rückgängig-Button */
-    }
-    .button.grey {
-        background-color: #6c757d; /* Grau für die Startfarbe der Spieler-Buttons */
-    }
-    .button.green {
-        background-color: #28a745; /* Grün, wenn Punkte ausgewählt wurden */
-    }
-    table {
-      border-collapse: collapse;
-      width: 100%;
-      margin-top: 10px;
-    }
-    th, td {
-      border: 1px solid #ccc;
-      padding: 8px;
-      text-align: center;
-    }
-    .highlight {
-      font-weight: bold;
-      margin-top: 15px;
-    }
-    .center {
-      text-align: center;
-    }
-    #rundenListe {
-      margin-top: 10px;
-      max-height: 200px;
-      overflow-y: auto;
-      background: #fff;
-      padding: 10px;
-      border: 1px solid #ddd;
-    }
-    .player-name-highlight {
-        /* color: green; <-- Diese Zeile wurde entfernt, um die Farbe schwarz zu lassen */
-        font-weight: bold;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#174a2f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Schnapsen">
+<title>Bauernschnapsen Punkte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Wirtshaustisch, griffig, schnell bedienbar mit einer Hand
+   IDEA: Spieltisch mit grünem Filz, die Punktestände liegen wie zwei Karten am Tisch
+   PICTURE: zwei große Spielkarten-Tafeln mit Punktestand und Fortschritt bis 100
+   COLOUR and TYPE: Filzgrün, Kartenweiß, Herz-Rot als Akzent; Barlow Condensed für Zahlen
+   LAYOUT: oben Punktestand, Mitte Spielauswahl, unten fixe Daumen-Buttons */
+:root{color-scheme:dark;--felt:#1d5c3a;--felt2:#174a2f;--felt3:#123a25;--card:#fbfaf6;--ink:#1b1b1b;--muted:#c9dccf;--red:#d42a35;--line:rgba(255,255,255,.14);--chip:rgba(255,255,255,.08)}
+:root[data-theme=dark]{--felt:#15452b;--felt2:#103822;--felt3:#0c2b1a;--card:#eeede8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:radial-gradient(120% 80% at 50% 0%,var(--felt) 0%,var(--felt2) 60%,var(--felt3) 100%) fixed;color:#fff;font:16px/1.45 Barlow,system-ui,sans-serif;min-height:100dvh;overflow-x:clip;
+  padding:calc(env(safe-area-inset-top) + 12px) max(env(safe-area-inset-right),14px) calc(env(safe-area-inset-bottom) + 150px) max(env(safe-area-inset-left),14px)}
+.wrap{max-width:560px;margin:0 auto}
+header{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+header h1{font:800 26px/1 'Barlow Condensed',sans-serif;margin:0;flex:1;letter-spacing:.2px}
+header h1 b{color:#ff6b74}
+.ibtn{height:44px;min-width:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:#fff;font:600 15px Barlow,sans-serif;cursor:pointer}
+.ibtn:active{transform:scale(.97)}
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.pc{position:relative;background:var(--card);color:var(--ink);border-radius:16px;padding:12px 12px 14px;box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.06);transition:transform .25s,box-shadow .25s}
+.pc.lead{box-shadow:0 10px 24px rgba(0,0,0,.35),0 0 0 3px #ffd34d}
+.pc input{width:100%;border:0;background:transparent;font:700 16px Barlow,sans-serif;color:#555;padding:4px 0;border-bottom:1px dashed #ccc;outline:none}
+.pc input:focus{border-bottom-color:var(--red);color:var(--ink)}
+.num{font:800 clamp(56px,18vw,84px)/1 'Barlow Condensed',sans-serif;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.pc .wins{position:absolute;top:12px;right:12px;font:700 13px Barlow,sans-serif;color:#888}
+.bar{height:8px;background:#e6e3da;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f8f5b,#d42a35);border-radius:6px;transition:width .4s}
+.rest{font-size:13px;color:#777;margin-top:4px}
+.res{min-height:0;text-align:center;font:700 17px Barlow,sans-serif;color:#ffd34d;margin:10px 0 0}
+h2{font:600 14px Barlow,sans-serif;color:var(--muted);margin:20px 2px 8px}
+.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.g{min-height:56px;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:#fff;padding:6px 8px;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:center;font:600 14px/1.15 Barlow,sans-serif}
+.g span{font:800 20px/1 'Barlow Condensed',sans-serif;color:#ffd34d;margin-top:3px}
+.g.on{background:var(--card);color:var(--ink);border-color:var(--card)}
+.g.on span{color:var(--red)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.herz{display:flex;align-items:center;gap:10px;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:#fff;padding:0 12px;cursor:pointer;font:600 15px Barlow,sans-serif}
+.herz svg{width:22px;height:22px;flex:none}
+.herz.on{background:var(--red);border-color:var(--red)}
+.man{display:flex;align-items:center;gap:6px;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--chip);padding:0 6px 0 12px}
+.man label{font-size:13px;color:var(--muted);flex:none}
+.man input{width:100%;height:40px;border-radius:9px;border:1px solid var(--line);background:rgba(0,0,0,.2);color:#fff;font:700 18px Barlow,sans-serif;text-align:center;outline:none}
+.man input:focus{border-color:#ffd34d}
+.hint{font-size:13px;color:var(--muted);margin:8px 2px 0}
+.log{margin-top:6px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.log table{width:100%;border-collapse:collapse;font-size:15px}
+.log th{font:600 13px Barlow,sans-serif;color:var(--muted);padding:8px 10px;text-align:right;background:rgba(0,0,0,.18)}
+.log th:first-child,.log td:first-child{text-align:left}
+.log td{padding:8px 10px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.log td:first-child{white-space:normal;color:#e3eee6}
+.log td.p{color:#8ff0b6;font-weight:700}
+.log tfoot td{font:800 20px 'Barlow Condensed',sans-serif;background:rgba(0,0,0,.18)}
+.empty{padding:22px;text-align:center;color:var(--muted);font-size:15px}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px max(env(safe-area-inset-right),14px) calc(env(safe-area-inset-bottom) + 10px) max(env(safe-area-inset-left),14px);background:linear-gradient(180deg,rgba(12,43,26,0) 0%,rgba(12,43,26,.92) 30%);}
+.dock .in{max-width:560px;margin:0 auto}
+.sel{text-align:center;font-size:14px;color:var(--muted);margin-bottom:6px;min-height:20px}
+.sel b{color:#fff}
+.go{display:grid;grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);gap:8px}
+.go button{height:60px;border-radius:14px;border:0;font:700 17px/1.1 Barlow,sans-serif;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px}
+.pl{background:var(--card);color:var(--ink);box-shadow:0 4px 0 #b9b6ac}
+.pl:active{transform:translateY(3px);box-shadow:0 1px 0 #b9b6ac}
+.pl:disabled{opacity:.45}
+.undo{background:rgba(255,255,255,.12);color:#fff;font-size:22px!important}
+button:focus-visible,input:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:9;padding:14px}
+.ov.show{display:flex}
+.sheet{background:var(--card);color:var(--ink);border-radius:20px;padding:22px 18px calc(env(safe-area-inset-bottom) + 18px);width:100%;max-width:520px;text-align:center}
+.sheet h3{font:800 30px/1.1 'Barlow Condensed',sans-serif;margin:0 0 6px}
+.sheet p{margin:0 0 16px;color:#555}
+.sheet .bt{display:grid;gap:8px}
+.sheet button{height:52px;border-radius:12px;border:0;font:700 16px Barlow,sans-serif;cursor:pointer}
+.b1{background:var(--felt2);color:#fff}.b2{background:#ebe8df;color:var(--ink)}.b3{background:var(--red);color:#fff}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translate(-50%,-80px);background:#fff;color:#111;padding:10px 16px;border-radius:30px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.3);transition:transform .25s;z-index:10;white-space:nowrap}
+.toast.show{transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
 </head>
 <body>
-  <h1>Bauernschnapsen Punkte</h1>
+<div class="wrap">
+  <header>
+    <h1>Bauern<b>schnapsen</b></h1>
+    <button class="ibtn" id="newBtn" type="button">Neue Partie</button>
+  </header>
 
-  <div class="flex">
-    <div class="block">
-      <label>Spieler 1 Name:
-        <input type="text" id="spieler1Name" value="Spieler 1" oninput="updateButtons()" />
-      </label>
-      <label>Spieler 2 Name:
-        <input type="text" id="spieler2Name" value="Spieler 2" oninput="updateButtons()" />
-      </label>
+  <section class="board" aria-label="Punktestand">
+    <div class="pc" id="pc0"><span class="wins" id="w0"></span><input id="n0" aria-label="Name Spieler 1" maxlength="18"><div class="num" id="s0">0</div><div class="bar"><i id="b0"></i></div><div class="rest" id="r0"></div></div>
+    <div class="pc" id="pc1"><span class="wins" id="w1"></span><input id="n1" aria-label="Name Spieler 2" maxlength="18"><div class="num" id="s1">0</div><div class="bar"><i id="b1"></i></div><div class="rest" id="r1"></div></div>
+  </section>
+  <div class="res" id="res"></div>
 
-      <h3>Spiele</h3>
-      <label><input type="radio" name="spiel" value="Normales Spiel"> Normales Spiel (1)</label>
-      <label><input type="radio" name="spiel" value="Normales Spiel2"> Normales Spiel (2)</label>
-      <label><input type="radio" name="spiel" value="Normales Spiel3"> Normales Spiel (3)</label>
-      <label><input type="radio" name="spiel" value="Bettler"> Bettler (4)</label>
-      <label><input type="radio" name="spiel" value="Assbettler"> Assbettler (5)</label>
-      <label><input type="radio" name="spiel" value="Schnapser"> Schnapser (6)</label>
-      <label><input type="radio" name="spiel" value="Plauderer"> Plauderer (7)</label>
-      <label><input type="radio" name="spiel" value="Gang"> Gang (9)</label>
-      <label><input type="radio" name="spiel" value="10ner Loch"> 10ner Loch (10)</label>
-      <label><input type="radio" name="spiel" value="Doppel Assbettler"> Doppel Assbettler (11)</label>
-      <label><input type="radio" name="spiel" value="Bauer"> Bauer (12)</label>
-      <label><input type="radio" name="spiel" value="Farbensolo"> Farbensolo (18)</label>
-      <label><input type="radio" name="spiel" value="Herrnbauer"> Herrnbauer (24)</label>
-
-      <label><input type="checkbox" id="herzCheckbox"> Herz (doppelte Punkte)</label>
-
-      <label>Manuelle Punkteingabe:
-        <input type="number" id="manuellePunkte" placeholder="z.B. 8" />
-      </label>
-
-      <button class="button grey" id="button1" onclick="addPunkte('player1')">Spieler 1 bestätigt Punkte</button>
-      <button class="button grey" id="button2" onclick="addPunkte('player2')">Spieler 2 bestätigt Punkte</button>
-      <button class="button blue" onclick="undoLast()">Rückgängig</button>
-      <button class="button red" onclick="resetAll()">Reset</button>
-    </div>
-
-    <div class="block">
-      <table id="punkteTabelle">
-        <thead>
-          <tr>
-            <th id="header1">Spieler 1</th>
-            <th id="header2">Spieler 2</th>
-          </tr>
-        </thead>
-        <tbody id="tableBody"></tbody>
-        <tfoot>
-          <tr>
-            <td id="sum1">0</td>
-            <td id="sum2">0</td>
-          </tr>
-        </tfoot>
-      </table>
-      <div id="ergebnis" class="highlight center"></div>
-      <div id="rundenListe"></div>
-    </div>
+  <h2>Spiel auswählen</h2>
+  <div class="games" id="games"></div>
+  <div class="row">
+    <button class="herz" id="herz" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>Herz ×2</button>
+    <div class="man"><label for="man">Manuell</label><input id="man" type="number" inputmode="numeric" placeholder="–"></div>
   </div>
+  <p class="hint">Manuelle Punkte überschreiben die Spielauswahl. Herz verdoppelt nur ein ausgewähltes Spiel.</p>
 
-  <script>
-    const punkteMap = {
-      "Normales Spiel": 1,
-      "Normales Spiel2": 2,
-      "Normales Spiel3": 3,
-      "Bettler": 4,
-      "Assbettler": 5,
-      "Schnapser": 6,
-      "Plauderer": 7,
-      "Gang": 9,
-      "10ner Loch": 10,
-      "Doppel Assbettler": 11,
-      "Bauer": 12,
-      "Farbensolo": 18,
-      "Herrnbauer": 24
-    };
+  <h2>Verlauf</h2>
+  <div class="log"><table><thead><tr><th>Spiel</th><th id="h0"></th><th id="h1"></th></tr></thead><tbody id="tb"></tbody><tfoot><tr><td>Summe</td><td id="f0">0</td><td id="f1">0</td></tr></tfoot></table></div>
+</div>
 
-    let sumPlayer1 = 0;
-    let sumPlayer2 = 0;
-    let history = [];
+<div class="dock"><div class="in">
+  <div class="sel" id="sel">Spiel wählen, dann Gewinner antippen</div>
+  <div class="go">
+    <button class="pl" id="p0" type="button" disabled></button>
+    <button class="undo" id="undo" type="button" aria-label="Letzte Runde rückgängig">↩</button>
+    <button class="pl" id="p1" type="button" disabled></button>
+  </div>
+</div></div>
 
-    function updateButtons() {
-      const name1 = document.getElementById("spieler1Name").value.trim() || "Spieler 1";
-      const name2 = document.getElementById("spieler2Name").value.trim() || "Spieler 2";
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="sheet">
+  <h3 id="ovT"></h3><p id="ovP"></p>
+  <div class="bt" id="ovB"></div>
+</div></div>
+<div class="toast" id="toast"></div>
 
-      document.getElementById("button1").textContent = `${name1} bestätigt Punkte`;
-      document.getElementById("button2").textContent = `${name2} bestätigt Punkte`;
-      updateNames();
-    }
+<script>
+{
+const GAMES=[["Normales Spiel",1],["Normales Spiel",2],["Normales Spiel",3],["Bettler",4],["Assbettler",5],["Schnapser",6],["Plauderer",7],["Gang",9],["10ner Loch",10],["Doppel Assbettler",11],["Bauer",12],["Farbensolo",18],["Herrnbauer",24]];
+const KEY="bauernschnapsen-v3";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let st={names:["Spieler 1","Spieler 2"],rounds:[],wins:[0,0],done:false};
+let pick=-1,herz=false;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.rounds))st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const name=i=>(st.names[i]||"").trim()||`Spieler ${i+1}`;
+const sums=()=>st.rounds.reduce((a,r)=>(a[r.p]+=r.pts,a),[0,0]);
+const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+const toast=t=>{const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),1600)};
 
-    function updateNames() {
-      const header1 = document.getElementById("header1");
-      const header2 = document.getElementById("header2");
+$("games").innerHTML=GAMES.map(([n,p],i)=>`<button type="button" class="g" data-i="${i}">${esc(n)}<span>${p}</span></button>`).join("");
 
-      header1.textContent = document.getElementById("spieler1Name").value || "Spieler 1";
-      header2.textContent = document.getElementById("spieler2Name").value || "Spieler 2";
+function points(){
+  const m=$("man").value.trim(),mv=parseInt(m,10);
+  if(m!==""&&!isNaN(mv))return{pts:mv,txt:"Manuell"};
+  if(pick<0)return null;
+  const [n,p]=GAMES[pick];
+  return{pts:herz?p*2:p,txt:n+(herz?" ♥":"")};
+}
+// Spielende wie im Punktezähler 2.0: ab 100, Überschuss zählt doppelt
+function result(){
+  const [a,b]=sums();
+  if(a<100&&b<100)return null;
+  const s0=a>100?100+2*(a-100):a, s1=b>100?100+2*(b-100):b;
+  if(s0===s1)return{t:"Unentschieden",d:0,w:-1};
+  const w=s0>s1?0:1;return{t:`${name(w)} gewinnt`,d:Math.abs(s0-s1),w};
+}
 
-      // Entferne alle Highlight-Klassen vor dem Aktualisieren
-      header1.classList.remove("player-name-highlight");
-      header2.classList.remove("player-name-highlight");
-    }
+function render(){
+  const s=sums(),r=result();
+  for(const i of [0,1]){
+    if(document.activeElement!==$("n"+i))$("n"+i).value=st.names[i];
+    $("s"+i).textContent=s[i];
+    $("b"+i).style.width=Math.min(s[i],100)+"%";
+    $("r"+i).textContent=s[i]>=100?"Ziel erreicht":`noch ${100-s[i]} bis 100`;
+    $("h"+i).textContent=name(i);$("f"+i).textContent=s[i];
+    $("p"+i).textContent=name(i);
+    $("w"+i).textContent=st.wins[i]?`${st.wins[i]}×`:"";
+    $("pc"+i).classList.toggle("lead",s[i]>s[1-i]);
+  }
+  $("res").textContent=r?(r.w<0?"Unentschieden":`${r.t} · Differenz ${r.d}`):"";
+  const tb=$("tb");
+  tb.innerHTML=st.rounds.length?st.rounds.map(x=>`<tr><td>${esc(x.txt)}</td><td class="${x.p===0?"p":""}">${x.p===0?"+"+x.pts:""}</td><td class="${x.p===1?"p":""}">${x.p===1?"+"+x.pts:""}</td></tr>`).reverse().join(""):`<tr><td colspan="3" class="empty">Noch keine Runden gespielt</td></tr>`;
+  document.querySelectorAll(".g").forEach(b=>b.classList.toggle("on",+b.dataset.i===pick));
+  $("herz").classList.toggle("on",herz);$("herz").setAttribute("aria-pressed",herz);
+  const pt=points();
+  $("sel").innerHTML=pt?`<b>${esc(pt.txt)}</b> · ${pt.pts} Punkte – Gewinner antippen`:"Spiel wählen, dann Gewinner antippen";
+  $("p0").disabled=$("p1").disabled=!pt;
+  $("undo").disabled=!st.rounds.length;
+}
 
-    function addPunkte(player) {
-      updateNames(); // Namen zurücksetzen, um Highlights zu entfernen
+function add(p){
+  const pt=points();if(!pt)return;
+  const before=result();
+  st.rounds.push({p,pts:pt.pts,txt:pt.txt});
+  pick=-1;herz=false;$("man").value="";
+  save();buzz(25);render();
+  toast(`+${pt.pts} für ${name(p)}`);
+  const r=result();
+  if(r&&!before)showEnd(r);
+}
 
-      const manuellePunkte = parseInt(document.getElementById("manuellePunkte").value);
-      const selected = document.querySelector('input[name="spiel"]:checked');
-      const isHerz = document.getElementById("herzCheckbox").checked;
+function sheet(title,text,buttons){
+  $("ovT").textContent=title;$("ovP").textContent=text;
+  $("ovB").innerHTML=buttons.map((b,i)=>`<button type="button" class="${b[1]}" data-k="${i}">${esc(b[0])}</button>`).join("");
+  $("ovB").onclick=e=>{const k=e.target.dataset.k;if(k==null)return;$("ov").classList.remove("show");buttons[k][2]&&buttons[k][2]()};
+  $("ov").classList.add("show");
+}
+function newGame(countWin){
+  const r=result();
+  if(countWin&&r&&r.w>=0)st.wins[r.w]++;
+  st.rounds=[];pick=-1;herz=false;$("man").value="";save();render();
+}
+function showEnd(r){
+  buzz([60,60,120]);
+  sheet(r.w<0?"🤝 Unentschieden":`🏆 ${r.t}!`,r.w<0?"Beide gleich auf.":`Differenz: ${r.d} Punkte`,[
+    ["Neue Partie starten","b1",()=>newGame(true)],
+    ["Letzte Runde zurücknehmen","b2",undo],
+    ["Weiter ansehen","b2"]
+  ]);
+}
+function undo(){
+  if(!st.rounds.length)return;
+  const x=st.rounds.pop();save();buzz(15);render();toast(`Rückgängig: ${x.txt}`);
+}
 
-      let punkte = 0;
-      let beschreibung = "";
+$("games").addEventListener("click",e=>{const b=e.target.closest(".g");if(!b)return;const i=+b.dataset.i;pick=pick===i?-1:i;$("man").value="";buzz(8);render()});
+$("herz").addEventListener("click",()=>{herz=!herz;buzz(8);render()});
+$("man").addEventListener("input",render);
+$("p0").addEventListener("click",()=>add(0));
+$("p1").addEventListener("click",()=>add(1));
+$("undo").addEventListener("click",undo);
+$("newBtn").addEventListener("click",()=>{
+  const r=result();
+  sheet("Neue Partie?",st.rounds.length?"Alle Punkte dieser Partie werden gelöscht.":"Die Partie ist noch leer.",[
+    ...(r&&r.w>=0?[[`Neu starten & Sieg für ${name(r.w)} zählen`,"b1",()=>newGame(true)]]:[]),
+    ["Neu starten","b3",()=>newGame(false)],
+    ["Siegzähler zurücksetzen","b2",()=>{st.wins=[0,0];save();render()}],
+    ["Abbrechen","b2"]
+  ]);
+});
+for(const i of [0,1])$("n"+i).addEventListener("input",e=>{st.names[i]=e.target.value;save();render()});
+$("ov").addEventListener("click",e=>{if(e.target.id==="ov")$("ov").classList.remove("show")});
 
-      if (!isNaN(manuellePunkte) && document.getElementById("manuellePunkte").value !== "") {
-        punkte = manuellePunkte;
-        beschreibung = `manuell eingetragene ${punkte} Punkte`;
-      } else if (selected) {
-        const spiel = selected.value;
-        punkte = punkteMap[spiel];
-        if (isHerz) punkte *= 2;
-        beschreibung = `"${spiel}"${isHerz ? " (Herz verdoppelt)" : ""}`;
-      } else {
-        alert("Bitte wähle ein Spiel oder gib manuelle Punkte ein.");
-        return;
-      }
+// Bildschirm während des Spiels wach halten, wenn das Gerät es erlaubt
+let lock=null;
+const wake=async()=>{try{if("wakeLock" in navigator&&document.visibilityState==="visible")lock=await navigator.wakeLock.request("screen")}catch(e){}};
+document.addEventListener("visibilitychange",wake);document.addEventListener("click",()=>{if(!lock)wake()},{once:true});
 
-      const row = document.createElement("tr");
-      const cell1 = document.createElement("td");
-      const cell2 = document.createElement("td");
-
-      let rundenText = "";
-
-      // Entferne die grüne Klasse von beiden Buttons, bevor du eine neue setzt
-      document.getElementById("button1").classList.remove("green");
-      document.getElementById("button2").classList.remove("green");
-      // Stelle sicher, dass sie grau sind, falls sie vorher grün waren und jetzt nicht mehr aktiv sind
-      document.getElementById("button1").classList.add("grey");
-      document.getElementById("button2").classList.add("grey");
-
-
-      if (player === 'player1') {
-        cell1.textContent = punkte;
-        cell2.textContent = "";
-        sumPlayer1 += punkte;
-        rundenText = `${document.getElementById("spieler1Name").value} erhält ${punkte} Punkte für ${beschreibung}`;
-        document.getElementById("header1").classList.add("player-name-highlight"); // Spieler 1 hervorheben (nur fett, nicht farbig)
-        document.getElementById("button1").classList.remove("grey"); // Grau entfernen
-        document.getElementById("button1").classList.add("green"); // Grün hinzufügen
-      } else {
-        cell1.textContent = "";
-        cell2.textContent = punkte;
-        sumPlayer2 += punkte;
-        rundenText = `${document.getElementById("spieler2Name").value} erhält ${punkte} Punkte für ${beschreibung}`;
-        document.getElementById("header2").classList.add("player-name-highlight"); // Spieler 2 hervorheben (nur fett, nicht farbig)
-        document.getElementById("button2").classList.remove("grey"); // Grau entfernen
-        document.getElementById("button2").classList.add("green"); // Grün hinzufügen
-      }
-
-      row.appendChild(cell1);
-      row.appendChild(cell2);
-      document.getElementById("tableBody").appendChild(row);
-      document.getElementById("sum1").textContent = sumPlayer1;
-      document.getElementById("sum2").textContent = sumPlayer2;
-
-      const liste = document.getElementById("rundenListe");
-      const neuerEintrag = document.createElement("div");
-      neuerEintrag.textContent = rundenText;
-      liste.appendChild(neuerEintrag);
-
-      history.push({ row, punkte, player, listeintrag: neuerEintrag });
-
-      checkSpielende();
-
-      // Zurücksetzen der Eingabefelder
-      document.getElementById("manuellePunkte").value = "";
-      if (selected) selected.checked = false;
-      document.getElementById("herzCheckbox").checked = false;
-    }
-
-    function undoLast() {
-      if (history.length === 0) return;
-
-      const last = history.pop();
-      last.row.remove();
-      last.listeintrag.remove();
-
-      if (last.player === 'player1') {
-        sumPlayer1 -= last.punkte;
-        // Wenn keine weiteren Einträge für Spieler 1 in der History sind, Button wieder grau machen
-        if (!history.some(item => item.player === 'player1')) {
-            document.getElementById("button1").classList.remove("green");
-            document.getElementById("button1").classList.add("grey");
-        }
-      }
-      else {
-        sumPlayer2 -= last.punkte;
-        // Wenn keine weiteren Einträge für Spieler 2 in der History sind, Button wieder grau machen
-        if (!history.some(item => item.player === 'player2')) {
-            document.getElementById("button2").classList.remove("green");
-            document.getElementById("button2").classList.add("grey");
-        }
-      }
-
-      document.getElementById("sum1").textContent = sumPlayer1;
-      document.getElementById("sum2").textContent = sumPlayer2;
-      document.getElementById("ergebnis").textContent = "";
-
-      // Entferne Highlights nach dem Rückgängig machen
-      document.getElementById("header1").classList.remove("player-name-highlight");
-      document.getElementById("header2").classList.remove("player-name-highlight");
-    }
-
-    function resetAll() {
-      // Frage zur Bestätigung vor dem Reset
-      if (!confirm("Möchtest du wirklich das Spiel neu starten? Alle Punkte gehen verloren.")) {
-        return; // Abbruch, wenn der Benutzer auf "Abbrechen" klickt
-      }
-
-      sumPlayer1 = 0;
-      sumPlayer2 = 0;
-      history = [];
-      document.getElementById("sum1").textContent = "0";
-      document.getElementById("sum2").textContent = "0";
-      document.getElementById("tableBody").innerHTML = "";
-      document.getElementById("rundenListe").innerHTML = "";
-      document.getElementById("ergebnis").textContent = "";
-
-      // Setze Spieler-Buttons auf grau zurück
-      document.getElementById("button1").classList.remove("green");
-      document.getElementById("button1").classList.add("grey");
-      document.getElementById("button2").classList.remove("green");
-      document.getElementById("button2").classList.add("grey");
-
-      // Entferne Highlights beim Reset
-      document.getElementById("header1").classList.remove("player-name-highlight");
-      document.getElementById("header2").classList.remove("player-name-highlight");
-    }
-
-    function checkSpielende() {
-      const spieler1Name = document.getElementById("spieler1Name").value || "Spieler 1";
-      const spieler2Name = document.getElementById("spieler2Name").value || "Spieler 2";
-
-      if (sumPlayer1 >= 100 || sumPlayer2 >= 100) {
-        let finalPlayer1Score = sumPlayer1;
-        let finalPlayer2Score = sumPlayer2;
-
-        // Punkte über 100 sollen doppelt gezählt werden
-        if (sumPlayer1 > 100) {
-          finalPlayer1Score = 100 + 2 * (sumPlayer1 - 100);
-        }
-        if (sumPlayer2 > 100) {
-          finalPlayer2Score = 100 + 2 * (sumPlayer2 - 100);
-        }
-
-        let winner = '';
-        let diff = 0;
-
-        if (finalPlayer1Score > finalPlayer2Score) {
-          winner = spieler1Name;
-          diff = finalPlayer1Score - finalPlayer2Score;
-        } else if (finalPlayer2Score > finalPlayer1Score) {
-          winner = spieler2Name;
-          diff = finalPlayer2Score - finalPlayer1Score;
-        } else {
-          document.getElementById("ergebnis").textContent = "Unentschieden!";
-          return;
-        }
-
-        document.getElementById("ergebnis").textContent = `${winner} gewinnt mit Differenz ${diff}`;
-      } else {
-        document.getElementById("ergebnis").textContent = ""; // Ergebnis leeren, wenn noch kein Sieger
-      }
-    }
-
-    // Initial Buttons setzen
-    updateButtons();
-  </script>
+render();
+}
+</script>
 </body>
 </html>
